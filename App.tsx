@@ -7,51 +7,43 @@ import ReminderScreen from './views/ReminderScreen';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+const Tab = createBottomTabNavigator();
 
 export default function App() {
-
-  const Tab = createBottomTabNavigator();
 
 
   return (
     <View style={styles.container}>
+    <SafeAreaProvider>
       <NavigationContainer>
-         <SafeAreaProvider>
         <Tab.Navigator>
           <Tab.Screen name="Notes"
             component={NoteScreen} 
             options={{ 
             tabBarLabel: 'NOTES',
-            tabBarIcon: ({ size, color }) =>  <Ionicons name={'notes'} size={size} color={color} />
+            tabBarIcon: ({ size, color }) =>  <Ionicons name={'bookmark-outline'} size={size} color={color} />
             }}  
             />
           <Tab.Screen name="Map"
             component={MapScreen}
             options={{ 
-            tabBarLabel: 'Map',
-            tabBarIcon: ({ size, color }) =>  <Ionicons name={'map'} size={size} color={color} />
+            tabBarLabel: 'MAP',
+            tabBarIcon: ({ size, color }) =>  <Ionicons name={'location-sharp'} size={size} color={color} />
             }}
             />
           <Tab.Screen name="Reminders"
             component={ReminderScreen}
             options={{ 
             tabBarLabel: 'REMINDER',
-            tabBarIcon: ({ size, color }) =>  <Ionicons name={'reminder'} size={size} color={color} />
+            tabBarIcon: ({ size, color }) =>  <Ionicons name={'notifications-sharp'} size={size} color={color} />
             }}
             />
         </Tab.Navigator>
       </NavigationContainer>
-      </SafeAreaProvider>
+    </SafeAreaProvider>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+
 
