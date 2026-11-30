@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet} from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import NoteScreen from './views/NoteScreen';
@@ -13,7 +13,6 @@ export default function App() {
 
 
   return (
-    <View style={styles.container}>
     <SafeAreaProvider>
       <NavigationContainer>
         <Tab.Navigator>
@@ -41,7 +40,6 @@ export default function App() {
         </Tab.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>
-    </View>
   );
 }
 

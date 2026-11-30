@@ -1,7 +1,8 @@
-import {useState} from 'react';
+import {useState, useEffect} from 'react';
 import {TextInput, Button, Alert, FlatList, View, Text, StyleSheet} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Note } from '../types/Note';
+import {getNotes, addNote, deleteNote } from '../database/db';
 
 
 export default function Notes () {
@@ -13,19 +14,40 @@ export default function Notes () {
 
  
 
-  const handleSave = ()=> {
+  const handleSave = async ()=> {
     if (title.trim() === '') return;
     const newNote: Note = {id: Date.now(), title: title, description: description };
-    setNoteslist ([...noteslist, newNote]);
-    setTitle('');
+    try {
+      await addNote (newNote);
+      setNoteslist ([...noteslist, newNote]);
+      setTitle('');
+      setDescription('');
+    } catch (error) {
+      console.log(error);
+    }
   }
-
 
 
   const handleDelete = (id:number) => {
-    setNoteslist(noteslist.filter(n => n.id !== id));
-    
+      Alert.alert('Delete note', 'Are you sure?', [
+        { text: 'Cancel', style: 'cancel'},
+        { text: 'OK', onPress: async () => 
+          { await deleteNote(id);
+          setNoteslist(noteslist.filter(n => n.id !== id))}}
+      ]);  
   }
+
+  useEffect (() => {
+    const load = async () => {
+      try {
+        const data = await getNotes();
+        setNoteslist(data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    load();
+  }, []);
 
   return ( 
       <SafeAreaView style={styles.container}>
