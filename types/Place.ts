@@ -5,4 +5,5 @@ export type Place = {
     latitude: number;
     longitude: number;
     rating: 'like' | 'dislike';
+    address: string;
 };

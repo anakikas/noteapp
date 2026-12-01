@@ -1,9 +1,10 @@
 import {useState, useEffect} from 'react';
-import {TextInput, Button, Alert, FlatList, View, Text, StyleSheet} from 'react-native';
+import {TextInput, Button, Alert, FlatList, View, Text, StyleSheet, Modal, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Note } from '../types/Note';
 import {getNotes, addNote, deleteNote } from '../database/db';
-
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { colors, fonts, radius } from '../theme';
 
 export default function Notes () {
 
@@ -12,6 +13,10 @@ export default function Notes () {
 
   const [noteslist, setNoteslist] = useState <Note[]>([]); 
 
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+  
  
 
   const handleSave = async ()=> {
@@ -51,34 +56,112 @@ export default function Notes () {
 
   return ( 
       <SafeAreaView style={styles.container}>
-        <TextInput 
-          style={{fontSize: 18, width: 200}} 
-          placeholder='Add new note' 
-          value = {title}
-          onChangeText={text => setTitle(text)}
-        />
-        <TextInput 
-          style={{fontSize: 18, width: 200}} 
-          placeholder='Description' 
-          value = {description}
-          onChangeText={text => setDescription(text)}
-        />
-        <Button title="Save" onPress={handleSave} />
         <FlatList
           data={noteslist}
-          keyExtractor={(item) => item.id.toString()}
+          keyExtractor={item => item.id.toString()}
+          contentContainerStyle={{ alignItems: 'center', paddingTop: 8, paddingBottom: 100 }}
           renderItem={({ item }) => (
-            <View style={{ flexDirection:'row'}}>
-            <View>
-              <Text>{item.title}</Text>
-              <Text>{item.description}</Text>
+            <TouchableOpacity style={styles.card} onPress={() => setSelectedNote(item)}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>{item.title}</Text>
+              <Text style={styles.cardText} numberOfLines={2}>{item.description}</Text>
             </View>
-            <Button title="Delete" onPress={() => handleDelete(item.id)}/>
-            </View>
-          )}
-        />
-      </SafeAreaView>
+            <TouchableOpacity onPress={() => handleDelete(item.id)}>
+              <Ionicons name="trash-outline" size={20} color={colors.accent} />
+            </TouchableOpacity>
+          </TouchableOpacity>
+        )}
+      />
+        <TouchableOpacity style={styles.fab} onPress={() => setModalVisible(true)}>
+      <Ionicons name="add" size={28} color={colors.onAccent} />
+    </TouchableOpacity>
+
+    <Modal
+      visible={modalVisible}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setModalVisible(false)}
+    >
+      <KeyboardAvoidingView
+        style={styles.overlay}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={styles.modalCard}>
+          <Text style={styles.modalTitle}>New note</Text>
+
+          <TextInput
+            style={styles.input}
+            placeholder="Title"
+            value={title}
+            onChangeText={setTitle}
+            placeholderTextColor={colors.textSecondary}
+          />
+          <TextInput
+            style={[styles.input, { minHeight: 80, textAlignVertical: 'top' }]}
+            placeholder="Description"
+            value={description}
+            onChangeText={setDescription}
+            placeholderTextColor={colors.textSecondary}
+            multiline
+          />
+
+          <View style={styles.buttonRow}>
+            <TouchableOpacity onPress={() => setModalVisible(false)}>
+              <Text style={styles.cancelText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
+              <Text style={styles.saveText}>Save</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+
+    <Modal
+      visible={selectedNote !== null}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setSelectedNote(null)}
+      >
+      <View style={styles.overlay}>
+        <View style={styles.modalCard}>
+          <Text style={styles.modalTitle}>{selectedNote?.title}</Text>
+          <Text style={styles.detailText}>{selectedNote?.description}</Text>
+          <View style={styles.buttonRow}>
+          <TouchableOpacity style={styles.saveButton} onPress={() => setSelectedNote(null)}>
+          <Text style={styles.saveText}>Close</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  </Modal>
+  </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({ container: { flex: 1 } })
+const styles = StyleSheet.create({ 
+  container: { flex: 1, backgroundColor: colors.background },
+  overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', alignItems: 'center' },
+  card: {
+    width: '90%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
+    marginBottom: 10,
+  },
+  cardTitle: { fontFamily: fonts.subtitle, fontSize: 15, color: colors.text },
+  cardText: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+  modalCard: { width: '85%', backgroundColor: colors.card, borderRadius: radius.modal, padding: 20 },
+  modalTitle: { fontFamily: fonts.title, fontSize: 20, color: colors.text, marginBottom: 14 },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.input, padding: 10, marginBottom: 12, fontFamily: fonts.body, color: colors.text },
+  detailText: { fontFamily: fonts.body, fontSize: 15, color: colors.textSecondary, marginBottom: 18, lineHeight: 22 },
+  buttonRow: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 12 },
+  cancelText: { fontFamily: fonts.body, color: colors.textSecondary, padding: 10 },
+  saveButton: { backgroundColor: colors.accent, borderRadius: radius.button, paddingVertical: 10, paddingHorizontal: 18 },
+  saveText: { fontFamily: fonts.subtitle, color: colors.onAccent },
+  fab: { position: 'absolute', right: 20, bottom: 24, width: 54, height: 54, borderRadius: 16, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+}); 
