@@ -1,5 +1,5 @@
 import {useState, useEffect} from 'react';
-import {TextInput, Button, Alert, FlatList, View, Text, StyleSheet, Modal, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
+import {TextInput, Alert, FlatList, View, Text, StyleSheet, Modal, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Note } from '../types/Note';
 import {getNotes, addNote, deleteNote } from '../database/db';
@@ -46,6 +46,7 @@ export default function Notes () {
     const load = async () => {
       try {
         const data = await getNotes();
+        console.log('notes loaded:', data.length);
         setNoteslist(data);
       } catch (error) {
         console.log(error);
@@ -153,7 +154,7 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 10,
   },
-  cardTitle: { fontFamily: fonts.subtitle, fontSize: 15, color: colors.text },
+  cardTitle: { fontFamily: fonts.title, fontSize: 15, color: colors.accent },
   cardText: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary, marginTop: 2 },
   modalCard: { width: '85%', backgroundColor: colors.card, borderRadius: radius.modal, padding: 20 },
   modalTitle: { fontFamily: fonts.title, fontSize: 20, color: colors.text, marginBottom: 14 },
